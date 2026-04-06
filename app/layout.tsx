@@ -4,9 +4,8 @@ import "./globals.css";
 // import Navber from "./components/shared/Navber";
 import Footer from "./components/shared/Footer";
 import Navbers from "./components/shared/Navbers";
-import { cn } from "@/lib/utils";
-
-const notoSerif = Noto_Serif({subsets:['latin'],variable:'--font-serif'});
+import AuthProvider from "./context/AuthContext";
+const notoSerif = Noto_Serif({ subsets: ["latin"], variable: "--font-serif" });
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,13 +28,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("font-serif", notoSerif.variable)}>
+    <html lang="en" className={notoSerif.variable}>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <Navbers></Navbers>
-        {children}
-        <Footer></Footer>
+        <AuthProvider>
+          <Navbers></Navbers>
+
+          {children}
+
+          <Footer></Footer>
+        </AuthProvider>
       </body>
     </html>
   );

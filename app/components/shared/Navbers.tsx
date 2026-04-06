@@ -2,31 +2,60 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, X } from "lucide-react"; // মেনু ওপেন/ক্লোজ আইকন
+import { Menu, X, ChevronDown } from "lucide-react"; // আইকন যোগ করা হয়েছে
 import { useAuth } from "@/app/context/AuthContext";
 
 const Navbers = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const { user, logout, role } = useAuth();
 
-  const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "Fast Foods", href: "/fastFood" },
-    { name: "Dessert", href: "/dessert" },
-    { name: "Traditional", href: "/TraditionalFood" },
-    { name: "About Us", href: "/about" },
-    { name: "Contact Us", href: "/contact" },
-  ];
+  const handleLogOut = () => {
+    logout();
+  };
+
+  // ড্রপডাউন মেনু আইটেম
+  const items = (
+    <>
+      <li className="hover:bg-orange-50 rounded-lg">
+        <Link href={"/fastFood"} className="py-2 px-4 block">Fast Foods</Link>
+      </li>
+      <li className="hover:bg-orange-50 rounded-lg">
+        <Link href={"/dessert"} className="py-2 px-4 block">Dessert</Link>
+      </li>
+      <li className="hover:bg-orange-50 rounded-lg">
+        <Link href={"/TraditionalFood"} className="py-2 px-4 block">Traditional</Link>
+      </li>
+      {/* যদি অ্যাডমিন হয় তবে অ্যাডমিন লিঙ্ক এখানে যোগ হবে */}
+      {role === "admin" && (
+        <li className="hover:bg-orange-50 rounded-lg border-t border-gray-100 mt-1">
+          <Link href={"/admin"} className="py-2 px-4 block font-bold text-orange-600">Admin Page</Link>
+        </li>
+      )}
+    </>
+  );
+
+  // অন্যান্য লিঙ্ক
+  const other = (
+    <div className="flex items-center gap-6">
+      <Link href={"/about"} className="text-gray-700 hover:text-orange-600 font-medium transition-all">
+        About Us
+      </Link>
+      <Link href={"/contact"} className="text-gray-700 hover:text-orange-600 font-medium transition-all">
+        Contact Us
+      </Link>
+    </div>
+  );
 
   return (
-    <nav className="sticky top-0 z-50 bg-white/90 dark:bg-gray-950/90 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 shadow-sm">
+    <nav className="sticky top-0 z-50 bg-white/90 dark:bg-gray-950/90 backdrop-blur-md border-b border-gray-100 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           
-          {/* লোগো সেকশন */}
+          {/* লোগো */}
           <Link href={"/"} className="flex-shrink-0 flex items-center group">
             <Image
               src="/Gemini_Generated_Image_4xuoxx4xuoxx4xuo-removebg-preview.png"
-              alt="Kabsa House Logo"
+              alt="Logo"
               width={110}
               height={70}
               className="object-contain group-hover:scale-105 transition-transform duration-300"
@@ -34,55 +63,64 @@ const Navbers = () => {
           </Link>
 
           {/* ডেস্কটপ মেনু */}
-          <div className="hidden md:block">
-            <ul className="flex justify-center items-center gap-6">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  className="text-gray-700 dark:text-gray-200 hover:text-orange-600 font-medium transition-colors duration-300 text-sm lg:text-base"
-                >
-                  {link.name}
-                </Link>
-              ))}
-            </ul>
-          </div>
-
-          {/* লগইন বাটন এবং মোবাইল মেনু বাটন */}
-          <div className="flex items-center gap-3">
-            <Link href={'/login'}  className="hidden sm:block bg-orange-600 text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-orange-700 transition-all shadow-lg active:scale-95">
-              Login
+          <div className="hidden md:flex items-center gap-6">
+            <Link href={"/"} className="text-gray-700 hover:text-orange-600 font-medium">
+              Home
             </Link>
 
-            {/* মোবাইল হ্যামবার্গার বাটন */}
-            <button 
-              onClick={() => setIsOpen(!isOpen)}
-              className="md:hidden p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
-            >
+            {/* ক্যাটাগরি ড্রপডাউন (লগইন থাকলে দেখাবে) */}
+            {user && (
+              <div className="dropdown dropdown-hover">
+                <div tabIndex={0} role="button" className="flex items-center gap-1 text-gray-700 hover:text-orange-600 font-medium py-7 cursor-pointer">
+                  Categories <ChevronDown size={14} />
+                </div>
+                <ul
+                  tabIndex={0}
+                  className="dropdown-content menu bg-white rounded-xl z-50 w-52 p-2 shadow-xl border border-gray-100 animate-in fade-in slide-in-from-top-2 duration-200"
+                >
+                  {items}
+                </ul>
+              </div>
+            )}
+            
+            {other}
+          </div>
+
+          {/* লগইন/লগআউট */}
+          <div className="flex items-center gap-3">
+            {user ? (
+              <button onClick={handleLogOut} className="bg-orange-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-orange-700 transition-all">
+                LogOut
+              </button>
+            ) : (
+              <Link href={"/login"} className="bg-orange-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-orange-700 transition-all">
+                Login
+              </Link>
+            )}
+
+            <button onClick={() => setIsOpen(!isOpen)} className="md:hidden p-2">
               {isOpen ? <X size={28} /> : <Menu size={28} />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* মোবাইল মেনু ড্রয়ার (Mobile Menu Drawer) */}
-      <div className={`md:hidden absolute w-full bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 transition-all duration-300 ease-in-out ${isOpen ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-full pointer-events-none"}`}>
-        <div className="px-4 pt-2 pb-6 space-y-2 flex flex-col shadow-xl">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              onClick={() => setIsOpen(false)}
-              className="text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-950/30 hover:text-orange-600 px-4 py-3 rounded-xl font-medium transition-all"
-            >
-              {link.name}
-            </Link>
-          ))}
-          <Link href={'/login'} className="w-full mt-4 bg-orange-600 text-white py-3 rounded-xl font-bold">
-            Login
-          </Link>
+      {/* মোবাইল মেনু */}
+      {isOpen && (
+        <div className="md:hidden bg-white border-t p-4 flex flex-col gap-3 shadow-lg">
+          <Link href={"/"} onClick={() => setIsOpen(false)} className="font-medium">Home</Link>
+          {user && (
+            <div className="pl-4 border-l-2 border-orange-100 flex flex-col gap-2">
+               <p className="text-xs font-bold text-gray-400 uppercase">Categories</p>
+               <Link href="/fastFood" onClick={() => setIsOpen(false)}>Fast Foods</Link>
+               <Link href="/dessert" onClick={() => setIsOpen(false)}>Dessert</Link>
+               <Link href="/TraditionalFood" onClick={() => setIsOpen(false)}>Traditional</Link>
+            </div>
+          )}
+          <Link href={"/about"} onClick={() => setIsOpen(false)} className="font-medium">About Us</Link>
+          <Link href={"/contact"} onClick={() => setIsOpen(false)} className="font-medium">Contact Us</Link>
         </div>
-      </div>
+      )}
     </nav>
   );
 };
